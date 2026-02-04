@@ -1,0 +1,11 @@
+# Logs / temp
+*.log
+*.pid
+.DS_Store
+
+# Neo4j local volume (if you bind-mount later)
+neo4j_data/
+
+# API keys / env
+.env
+
