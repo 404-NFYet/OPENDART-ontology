@@ -102,3 +102,39 @@ LIMIT 400
 
 - 기업 수가 많아지면(OpenDART 3,000+ 회사 등) 네트워크/시간/공시 데이터 품질 이슈로 일부 회사는 추출 실패할 수 있습니다.
 - 스크립트는 실패한 회사는 `Company.ingest_error`에 에러를 기록하고 계속 진행합니다.
+
+## 7) Input 카테고리(옵션)
+
+뉴스/리포트가 쌓이면 `Input`이 너무 다양한 텍스트로 늘어나기 때문에, `(:InputCategory)`를 추가해 `Input`을 다중 축으로 태깅해서 볼 수 있습니다.
+
+### (1) 카테고리 적재
+
+```bash
+python3 scripts/categorize_inputs_neo4j.py \
+  --neo4j-http http://localhost:7474 \
+  --neo4j-user neo4j \
+  --neo4j-password password
+```
+
+※ CSV로만 테스트(Neo4j 없이):
+
+```bash
+python3 scripts/categorize_inputs_neo4j.py --input-csv export.csv --dry-run
+```
+
+### (2) 조회 예시
+
+```cypher
+// Input -> Category 전체 보기(샘플)
+MATCH (i:Input)-[r:HAS_CATEGORY]->(c:InputCategory)
+RETURN i,r,c
+LIMIT 400
+```
+
+```cypher
+// 특정 회사(삼성전자) 기준: 조달 Input + 카테고리
+MATCH (co:Company {stock_code:'005930'})-[:HAS_DIVISION]->(:Division)-[:PROCURES]->(i:Input)
+OPTIONAL MATCH (i)-[:HAS_CATEGORY]->(c:InputCategory)
+RETURN co,i,c
+LIMIT 400
+```

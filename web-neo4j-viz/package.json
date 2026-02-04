@@ -1,0 +1,11 @@
+{
+  "name": "neo4j-graph-viz",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "neo4j-driver": "^5.25.0"
+  }
+}

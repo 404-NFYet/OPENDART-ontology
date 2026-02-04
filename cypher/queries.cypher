@@ -12,6 +12,21 @@ OPTIONAL MATCH (sup:Company)-[:SUPPLIES_INPUT]->(inp)
 RETURN c,d,p,prod,q,inp,u,sup
 LIMIT 400;
 
+// 2-1) Input -> InputCategory (카테고리 태깅)
+MATCH (i:Input)-[r:HAS_CATEGORY]->(c:InputCategory)
+RETURN i, r, c
+LIMIT 400;
+
+// 2-2) News layer (Article -> Event -> Company/Category)
+MATCH (a:Article)-[:HAS_EVENT]->(e:NewsEvent)
+OPTIONAL MATCH (e)-[m:MENTIONS]->(c:Company)
+OPTIONAL MATCH (e)-[ac:ABOUT_CATEGORY]->(cat:InputCategory)
+OPTIONAL MATCH (e)-[af:ABOUT_FACTOR]->(f:MacroFactor)
+OPTIONAL MATCH (f)-[ap:APPLIES_TO]->(j:Jurisdiction)
+OPTIONAL MATCH (c)-[ex:EXPOSED_TO]->(f)
+RETURN a, e, m, c, ac, cat, af, f, ap, j, ex
+LIMIT 400;
+
 // 3) 연결(degree) 많은 Company Top 50 + 온톨로지 경로 반환(Neo4j 5+)
 MATCH (c:Company)
 WITH c, COUNT { (c)--() } AS deg
@@ -41,4 +56,3 @@ CALL {
 }
 RETURN p
 LIMIT 5000;
-
